@@ -4,6 +4,17 @@ on:
   # tags are checked by publish.yml before building the image
   push:
     branches: ["**"]
+    # skipped only when every changed file matches; workflow_call ignores this
+    paths-ignore:
+      - "**.md"
+      - LICENSE
+      - compose.yml
+      - Dockerfile
+      - .dockerignore
+      - .env.example
+      - .gitignore
+      - .gitattributes
+      - .github/workflows/publish.yml
   workflow_call:
   workflow_dispatch:
 
