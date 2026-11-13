@@ -9,7 +9,8 @@ export default defineConfig({
         //
         vue(),
         vueDevTools(),
-        svgLoader(),
+        // svgo shortens ids to "a", "b"... in every file, prefixIds keeps them unique when several icons are inlined
+        svgLoader({ svgoConfig: { plugins: ["preset-default", "prefixIds"] } }),
     ],
 
     server: {
