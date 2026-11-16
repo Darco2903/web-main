@@ -14,16 +14,11 @@
     <script>
       // Early theme detection to prevent FOUC, colors match --g-bg-base in styles/glass.css
 
-      function getCookie(name) {
-        return document.cookie
-          .split("; ")
-          .find((row) => row.startsWith(name))
-          ?.split("=")[1];
-      }
-
+      // the domain-wide theme cookie (exact name), localStorage only before it is migrated
+      const cookie = document.cookie.split(/;\s*/).find((row) => row.startsWith("theme="));
+      const theme = cookie ? cookie.slice(6) : localStorage.getItem("theme");
       const light = "#eef1f8";
       const dark = "#0a0c12";
-      const theme = localStorage.getItem("theme") || getCookie("theme");
       const preferDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 
       if (theme === "dark" || ((!theme || theme === "system") && preferDark)) {

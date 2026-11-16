@@ -1,10 +1,8 @@
 import { readonly, ref } from "vue";
 import { defineStore } from "pinia";
-import { loadSetting, saveSetting } from "@mod/settings";
+import { THEMES, loadSetting, saveSetting, type Theme } from "@darco2903/web-common";
 
-export type Theme = "system" | "light" | "dark";
-
-const THEMES: readonly Theme[] = ["system", "light", "dark"];
+export type { Theme };
 
 export const useThemeStore = defineStore("theme", () => {
     const theme = ref<Theme>("system");

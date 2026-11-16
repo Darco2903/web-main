@@ -14,6 +14,8 @@ export const useStore = defineStore("user", {
         info: null as User | null,
         refreshTimeoutId: null as number | null,
         refreshTimestamp: 0,
+        /** The first session check (init) has settled, `info` is final until the next refresh */
+        initialized: false,
     }),
     actions: {
         refresh(): ResultAsync<User, string> {
@@ -26,6 +28,7 @@ export const useStore = defineStore("user", {
                     this.info = null;
                 });
         },
+        /** Resolves to whether a user is logged in, never rejects: a failed request means logged out */
         init(): Promise<boolean> {
             initPromise ??= this.refresh()
                 .andTee(() => {
@@ -34,7 +37,11 @@ export const useStore = defineStore("user", {
                 .match(
                     () => true,
                     () => false,
-                );
+                )
+                .then((loggedIn) => {
+                    this.initialized = true;
+                    return loggedIn;
+                });
             return initPromise;
         },
         autoSessionRefresh() {

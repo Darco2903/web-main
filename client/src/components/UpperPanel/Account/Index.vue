@@ -60,7 +60,12 @@ onUnmounted(() => {
 
 <template>
   <div id="user-account">
-    <LoginButton v-if="noSession" />
+    <!-- invisible login button while the session check is pending: same footprint, no "Sign in" flash -->
+    <div class="session-pending" aria-hidden="true" inert v-if="!userStore.initialized">
+      <LoginButton />
+    </div>
+
+    <LoginButton v-else-if="noSession" />
 
     <div id="user-session" class="g-glass-subtle" :class="{ round: userStore.info?.round_border }" v-else>
       <RouterLink class="session-user" to="/profile/me" :title="t('accountIndex.myProfile')">
@@ -68,7 +73,7 @@ onUnmounted(() => {
           :iconUrl="userStore.getUserIconUrlNoCache()"
           :roundBorder="userStore.info?.round_border"
           :ring="ringGradient"
-          size="40px"
+          size="var(--chip-avatar)"
           border-size="3px"
         />
 
@@ -113,8 +118,36 @@ onUnmounted(() => {
 }
 
 #user-account {
+  /* box of the session chip, #user-session uses them so the min-height below can't drift from it */
+  --chip-border: 1px; /* g-glass-subtle */
+  --chip-pad-y: 4px;
+  --chip-avatar: 40px;
+  /* the tallest child of the chip: the avatar, or the logout button when it's a 44px touch target */
+  --chip-content: var(--chip-avatar);
+
   display: flex;
+  align-items: center;
   min-width: 0;
+  /* the chip height in every state (pending, Sign in, session) so the navbar doesn't grow when the
+     session loads, the Sign in button stays centered in it */
+  min-height: calc(2 * (var(--chip-border) + var(--chip-pad-y)) + var(--chip-content));
+}
+
+/* glass.css gives every g-btn-sm a 44px min-height on coarse pointers */
+@media (pointer: coarse) {
+  #user-account {
+    --chip-content: max(var(--chip-avatar), 44px);
+  }
+}
+
+.session-pending {
+  display: flex;
+  border-radius: var(--g-radius-md);
+  background: var(--g-surface-subtle);
+
+  > * {
+    visibility: hidden;
+  }
 }
 
 #user-session {
@@ -125,7 +158,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 6px 4px 4px;
+  padding: var(--chip-pad-y) 6px var(--chip-pad-y) 4px;
   /* avatar corner (22% of 40px) + padding, so both corners follow the same curve */
   border-radius: 13px;
   transition: border-radius var(--g-duration);

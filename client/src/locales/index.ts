@@ -1,5 +1,5 @@
 import { createI18n } from "vue-i18n";
-import { loadSetting, saveSetting } from "@mod/settings";
+import { loadSetting, saveSetting } from "@darco2903/web-common";
 import { Locale } from "./types";
 
 import en from "./en/index";

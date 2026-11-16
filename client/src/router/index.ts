@@ -70,17 +70,31 @@ export const router = createRouter({
     routes,
 });
 
+/** Incremented by every navigation, a guard that waited for the session compares it to know if it's stale */
+let navigationCount = 0;
+
 router.beforeEach(async (to) => {
+    const navigationId = ++navigationCount;
     const userStore = useUserStore();
     const confirmStore = useConfirmStore();
 
-    // Only requests the first time, logged out visitors don't retry on every navigation
-    await userStore.init();
-
     const perm = to.meta?.permission;
-    const user = userStore.info;
 
-    if (perm !== undefined) {
+    // init() only requests the first time and never rejects. Public pages don't wait for it so
+    // they render right away, the components that need the session wait for it themselves
+    if (perm === undefined) {
+        void userStore.init();
+    } else {
+        await userStore.init();
+
+        // a newer navigation started while the session was loading: the router drops this one anyway,
+        // it must not alert or leave for the login page on behalf of a page the user moved away from
+        if (navigationId !== navigationCount) {
+            return false;
+        }
+
+        const user = userStore.info;
+
         if (!user) {
             console.log("User not logged in");
             await confirmStore.alert("You need to be logged in to access this page");

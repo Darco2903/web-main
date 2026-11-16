@@ -119,20 +119,32 @@
 /* Backgrounds */
 
 .g-backdrop {
+    /* own stacking context: the blob layer below then paints right above this element's background,
+       whether the body background is drawn on the canvas or on the body box */
+    isolation: isolate;
     color-scheme: var(--g-scheme);
     color: var(--g-text);
     background-color: var(--g-bg-base);
-    background-image:
-        radial-gradient(circle 45vmax at 8% 12%, var(--g-blob-1), transparent 70%),
-        radial-gradient(circle 40vmax at 92% 18%, var(--g-blob-2), transparent 70%),
-        radial-gradient(circle 50vmax at 75% 95%, var(--g-blob-3), transparent 70%),
-        radial-gradient(circle 35vmax at 15% 88%, var(--g-blob-4), transparent 70%);
-    background-attachment: fixed;
     scrollbar-width: thin;
     scrollbar-color: var(--g-border-strong) transparent;
     transition:
         background-color var(--g-duration),
         color var(--g-duration);
+
+    /* the blobs sit on a fixed, viewport-sized layer instead of background-attachment: fixed,
+       which Chrome repaints on every scroll frame and iOS Safari ignores (the blobs scrolled away) */
+    &::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+            radial-gradient(circle 45vmax at 8% 12%, var(--g-blob-1), transparent 70%),
+            radial-gradient(circle 40vmax at 92% 18%, var(--g-blob-2), transparent 70%),
+            radial-gradient(circle 50vmax at 75% 95%, var(--g-blob-3), transparent 70%),
+            radial-gradient(circle 35vmax at 15% 88%, var(--g-blob-4), transparent 70%);
+    }
 
     & ::selection {
         background-color: var(--g-selection);

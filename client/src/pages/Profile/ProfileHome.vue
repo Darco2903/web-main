@@ -33,10 +33,21 @@ const ownProfile = computed<boolean>(() => {
   return userId?.value === userStore.getPublicId();
 });
 
+/** Incremented by every init() call, an older call that is still awaiting must stop */
+let initRun = 0;
+
 async function init() {
+  const run = ++initRun;
+
   // Clear the previous profile, the page is reused when only the route param changes
   user.value = null;
   userIcon.value = undefined;
+
+  // "me" and ownProfile need the session, the router doesn't wait for it on public pages
+  await userStore.init();
+  if (run !== initRun) {
+    return;
+  }
 
   const id = userId.value;
   if (!id) {
