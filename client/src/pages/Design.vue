@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useThemeStore, type Theme } from "@store/theme";
+import { Locale } from "@loc/types";
 
 import CdnIcon from "@assets/icon-cdn.svg";
 // as an <img>: inline, its gradient id would clash with the one in icon-cdn.svg
@@ -8,8 +10,18 @@ import mainIconUrl from "@assets/icon-main.svg?url";
 import ManagerIcon from "@assets/icon-manager.svg";
 import avatarUrl from "@icons/profile/user-default-dark.jpg";
 
+const { t, locale } = useI18n();
 const themeStore = useThemeStore();
 const themes: Theme[] = ["system", "light", "dark"];
+const languages: { locale: Locale; name: string }[] = [
+  { locale: Locale.EN, name: "English" },
+  { locale: Locale.FR, name: "Français" },
+];
+
+// replica of the UpperPanel navbar, the menu only opens and closes here
+const settingsOpen = ref(false);
+const GEAR_PATH =
+  "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z";
 
 const checked = ref(true);
 const radio = ref("a");
@@ -26,43 +38,168 @@ const radii = ["sm", "md", "lg", "xl", "pill"];
 <template>
   <div class="ds g-backdrop">
     <div class="ds-page">
-      <!-- Navbar -->
-      <header class="g-navbar g-glass">
-        <div class="flex row align-center" style="gap: 24px">
-          <a class="ds-logo" href="/"><img :src="mainIconUrl" alt="Home" /></a>
-          <nav class="flex row" style="gap: 4px">
-            <a class="g-btn g-btn-ghost g-btn-sm">Home</a>
-            <a class="g-btn g-btn-ghost g-btn-sm">CDN</a>
-            <a class="g-btn g-btn-ghost g-btn-sm">Manager</a>
+      <!-- Navbar, signed in (same markup and breakpoints as components/UpperPanel) -->
+      <header class="ds-navbar g-navbar g-glass">
+        <div class="ds-nav-group">
+          <a class="ds-logo" href="/" aria-label="Home"><img :src="mainIconUrl" alt="" /></a>
+          <nav class="ds-nav-group" style="gap: 4px">
+            <a class="g-btn g-btn-ghost g-btn-sm">Status</a>
           </nav>
         </div>
 
-        <div class="flex row align-center" style="gap: 16px">
-          <div class="g-segmented" role="group" aria-label="Theme">
+        <div class="ds-nav-group">
+          <div class="ds-settings">
             <button
-              v-for="th in themes"
-              :key="th"
-              :aria-pressed="themeStore.theme === th"
-              @click="themeStore.setTheme(th)"
+              type="button"
+              class="g-btn g-btn-ghost g-btn-icon g-btn-sm ds-settings-button"
+              :aria-label="t('upperPanel.settings')"
+              :title="t('upperPanel.settings')"
+              aria-haspopup="dialog"
+              :aria-expanded="settingsOpen"
+              aria-controls="ds-settings-menu"
+              @click="settingsOpen = !settingsOpen"
             >
-              {{ th }}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path :d="GEAR_PATH" />
+              </svg>
             </button>
+
+            <div
+              v-show="settingsOpen"
+              id="ds-settings-menu"
+              class="ds-settings-menu g-glass-strong"
+              role="dialog"
+              :aria-label="t('upperPanel.settings')"
+            >
+              <div class="ds-settings-field">
+                <span class="g-label" aria-hidden="true">{{ t("common.theme.label") }}</span>
+                <div class="g-segmented ds-theme-switcher" role="group" :aria-label="t('common.theme.label')">
+                  <button
+                    v-for="th in themes"
+                    :key="th"
+                    type="button"
+                    :aria-pressed="themeStore.theme === th"
+                    :aria-label="t(`common.theme.${th}`)"
+                    :title="t(`common.theme.${th}`)"
+                    @click="themeStore.setTheme(th)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <template v-if="th === 'system'">
+                        <rect x="2" y="3" width="20" height="14" rx="2" />
+                        <path d="M8 21h8M12 17v4" />
+                      </template>
+                      <template v-else-if="th === 'light'">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                          d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+                        />
+                      </template>
+                      <path v-else d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ds-settings-field">
+                <span class="g-label" aria-hidden="true">{{ t("upperPanel.language") }}</span>
+                <!-- display only: switching the language here would save a setting -->
+                <div class="g-segmented" role="group" :aria-label="t('upperPanel.language')">
+                  <button
+                    v-for="l in languages"
+                    :key="l.locale"
+                    type="button"
+                    :lang="l.locale"
+                    :aria-pressed="locale === l.locale"
+                  >
+                    {{ l.name }}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-          <a class="g-btn g-btn-brand g-btn-sm">Login</a>
+
           <!-- follows the avatar shape: pill for a round avatar, rounded square otherwise -->
           <div class="ds-session g-glass-subtle" :class="{ round: roundBorder }">
-            <span class="g-avatar" :class="{ round: roundBorder }" style="--size: 36px">
-              <img :src="avatarUrl" alt="" />
-            </span>
-            <span style="font-weight: 600; font-size: 14px">Darco</span>
+            <a class="ds-session-user">
+              <span class="g-avatar" :class="{ round: roundBorder }" style="--size: 40px">
+                <img :src="avatarUrl" alt="" />
+              </span>
+              <span class="ds-session-name">Darco</span>
+            </a>
+            <span class="ds-session-separator"></span>
+            <a class="g-btn g-btn-ghost g-btn-sm ds-session-logout" :title="t('accountIndex.logout')">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+              </svg>
+              <span class="ds-session-logout-text">{{ t("accountIndex.logout") }}</span>
+            </a>
           </div>
         </div>
       </header>
 
       <h1 class="ds-title">Glass design template</h1>
       <p class="g-text-muted" style="margin-top: -12px">
-        Every element of the rework, in the current theme. Switch theme in the navbar.
+        Every element of the rework, in the current theme. Switch theme in the navbar settings (gear).
       </p>
+
+      <!-- Navbar, signed out: no Status link, it is admin only -->
+      <section class="g-glass g-card">
+        <h2>Navbar</h2>
+        <h3>Signed out</h3>
+        <div class="ds-navbar g-navbar g-glass-subtle">
+          <a class="ds-logo" href="/" aria-label="Home"><img :src="mainIconUrl" alt="" /></a>
+          <div class="ds-nav-group">
+            <button
+              type="button"
+              class="g-btn g-btn-ghost g-btn-icon g-btn-sm ds-settings-button"
+              :aria-label="t('upperPanel.settings')"
+              :title="t('upperPanel.settings')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path :d="GEAR_PATH" />
+              </svg>
+            </button>
+            <a class="g-btn g-btn-brand ds-login">{{ t("loginButton.login") }}</a>
+          </div>
+        </div>
+        <p class="g-text-subtle" style="font-size: 13px; margin-bottom: 0">
+          Up to 640px the session hides the name, up to 480px the gaps shrink to 8px and sign-out becomes an
+          icon button. The gear opens the theme and language settings.
+        </p>
+      </section>
 
       <!-- Surfaces -->
       <section class="g-glass g-card">
@@ -420,8 +557,45 @@ const radii = ["sm", "md", "lg", "xl", "pill"];
   padding: 16px 16px 64px;
 }
 
+/* Navbar replica: mirrors UpperPanel/Index.vue, SettingsMenu.vue and Account/*.vue */
+
+.ds-navbar {
+  /* above the cards below, and the containing block of the settings menu up to 480px */
+  position: relative;
+  z-index: 10;
+}
+
+.ds-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ds-navbar > .ds-nav-group:first-child {
+  gap: 24px;
+}
+
+@media (max-width: 480px) {
+  .ds-navbar {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .ds-navbar > .ds-nav-group:first-child,
+  .ds-nav-group {
+    gap: 8px;
+  }
+}
+
 .ds-logo {
   display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  /* 44px hit area around the 40px icon */
+  padding: 2px;
+  margin: -2px;
   border-radius: 50%;
   outline: none;
   transition:
@@ -429,12 +603,14 @@ const radii = ["sm", "md", "lg", "xl", "pill"];
     box-shadow var(--g-duration);
 
   img {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
 
-  &:hover {
-    transform: scale(1.06);
+  @media (hover: hover) {
+    &:hover {
+      transform: scale(1.06);
+    }
   }
 
   &:focus-visible {
@@ -442,18 +618,181 @@ const radii = ["sm", "md", "lg", "xl", "pill"];
   }
 }
 
+.ds-settings {
+  position: relative;
+  display: flex;
+}
+
+.g-btn.ds-settings-button {
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &[aria-expanded="true"] {
+    background: var(--g-hover);
+  }
+}
+
+@media (pointer: coarse) {
+  .g-btn.ds-settings-button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.ds-settings-menu.g-glass-strong {
+  position: absolute;
+  top: calc(100% + 24px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 14px;
+  border-radius: var(--g-radius-lg);
+  background: var(--g-surface-solid);
+}
+
+/* anchored to the navbar instead of the button to stay inside the screen */
+@media (max-width: 480px) {
+  .ds-settings {
+    position: static;
+  }
+
+  .ds-settings-menu.g-glass-strong {
+    top: calc(100% + 8px);
+    max-width: 100%;
+  }
+}
+
+.ds-settings-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  .g-segmented {
+    align-self: stretch;
+
+    & > button {
+      flex: 1;
+      box-sizing: border-box;
+    }
+  }
+}
+
+.ds-theme-switcher > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .ds-theme-switcher > button {
+    min-width: 44px;
+  }
+}
+
+.ds-login {
+  box-sizing: border-box;
+  min-width: 50px;
+}
+
+@media (max-width: 480px) {
+  .g-btn.ds-login {
+    --btn-px: 12px;
+  }
+}
+
 .ds-session {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 14px 4px 4px;
-  /* avatar corner (22% of 36px) + padding, so both corners follow the same curve */
-  border-radius: 12px;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 6px 4px 4px;
+  /* avatar corner (22% of 40px) + padding, so both corners follow the same curve */
+  border-radius: 13px;
   transition: border-radius var(--g-duration);
 
-  /* half the height (36px avatar + 2 * 4px padding), so the radius animates smoothly */
+  /* half the height (40px avatar + 2 * 4px padding), so the radius animates smoothly */
   &.round {
-    border-radius: 22px;
+    border-radius: 24px;
+  }
+}
+
+.ds-session-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-right: 6px;
+  color: var(--g-text);
+}
+
+.ds-session-name {
+  max-width: 140px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-session-separator {
+  flex-shrink: 0;
+  width: 1px;
+  height: 20px;
+  background: var(--g-border-strong);
+}
+
+/* the icon only shows when the text doesn't fit */
+.ds-session-logout svg {
+  display: none;
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 640px) {
+  .ds-session-name,
+  .ds-session-separator {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .g-btn.ds-session-logout {
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    svg {
+      display: block;
+    }
+  }
+
+  .ds-session-logout-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) and (pointer: coarse) {
+  .g-btn.ds-session-logout {
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -570,8 +909,14 @@ h3 {
 
 .ds-profile {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 24px;
+  min-width: 0;
+
+  > .flex.col {
+    min-width: 0;
+  }
 }
 
 .ds-overlay {
