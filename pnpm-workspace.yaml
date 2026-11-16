@@ -6,4 +6,4 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@darco2903/cdn-api@1.7.0"
   - "@darco2903/pulse@1.1.0"
-  - "@darco2903/web-common@0.8.0"
+  - "@darco2903/web-common@0.8.1"

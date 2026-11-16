@@ -7,9 +7,12 @@ export type { Theme };
 export const useThemeStore = defineStore("theme", () => {
     const theme = ref<Theme>("system");
 
-    function setTheme(newTheme: Theme) {
+    function setTheme(newTheme: Theme, save: boolean = true) {
         theme.value = newTheme;
-        saveSetting("theme", newTheme);
+
+        if (save) {
+            saveSetting("theme", newTheme);
+        }
 
         if (newTheme === "system") {
             const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -50,7 +53,8 @@ export const useThemeStore = defineStore("theme", () => {
 
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
         if (theme.value !== "system") return;
-        setTheme("system");
+        // re-apply only, saving would overwrite a theme another app may have set in the cookie meanwhile
+        applyTheme(matches ? "dark" : "light");
     });
 
     return {

@@ -13,19 +13,26 @@
 
     <script>
       // Early theme detection to prevent FOUC, colors match --g-bg-base in styles/glass.css
+      (() => {
+        const valid = ["light", "dark", "system"];
 
-      // the domain-wide theme cookie (exact name), localStorage only before it is migrated
-      const cookie = document.cookie.split(/;\s*/).find((row) => row.startsWith("theme="));
-      const theme = cookie ? cookie.slice(6) : localStorage.getItem("theme");
-      const light = "#eef1f8";
-      const dark = "#0a0c12";
-      const preferDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        // the domain-wide theme cookie (exact name, first valid row since a stale host-only
+        // cookie may share the name), localStorage only before it is migrated
+        const cookie = document.cookie
+          .split(/;\s*/)
+          .find((row) => row.startsWith("theme=") && valid.includes(row.slice(6)));
+        const theme = cookie ? cookie.slice(6) : localStorage.getItem("theme");
+        const light = "#eef1f8";
+        const dark = "#0a0c12";
+        const preferDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 
-      if (theme === "dark" || ((!theme || theme === "system") && preferDark)) {
-        document.documentElement.style.background = dark;
-      } else {
-        document.documentElement.style.background = light;
-      }
+        // anything but an explicit light or dark follows the system
+        if (theme === "dark" || (theme !== "light" && preferDark)) {
+          document.documentElement.style.background = dark;
+        } else {
+          document.documentElement.style.background = light;
+        }
+      })();
     </script>
 
     <title>Main Server</title>
