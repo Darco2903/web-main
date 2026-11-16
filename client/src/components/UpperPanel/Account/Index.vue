@@ -77,7 +77,20 @@ onUnmounted(() => {
 
       <span class="session-separator"></span>
 
-      <a class="g-btn g-btn-ghost g-btn-sm" :href="logoutURL">{{ t("accountIndex.logout") }}</a>
+      <a class="g-btn g-btn-ghost g-btn-sm session-logout" :href="logoutURL" :title="t('accountIndex.logout')">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+        </svg>
+        <span class="session-logout-text">{{ t("accountIndex.logout") }}</span>
+      </a>
     </div>
   </div>
 </template>
@@ -99,7 +112,13 @@ onUnmounted(() => {
   }
 }
 
+#user-account {
+  display: flex;
+  min-width: 0;
+}
+
 #user-session {
+  min-width: 0;
   animation: ring-rotate v-bind(ringDuration) linear infinite;
   animation-delay: v-bind(ringDelay);
 
@@ -122,14 +141,17 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   padding-right: 6px;
   border-radius: inherit;
   color: var(--g-text);
   text-decoration: none;
   outline: none;
 
-  &:hover .session-name {
-    color: var(--color-primary);
+  @media (hover: hover) {
+    &:hover .session-name {
+      color: var(--color-primary);
+    }
   }
 
   &:focus-visible {
@@ -148,13 +170,53 @@ onUnmounted(() => {
 }
 
 .session-separator {
+  flex-shrink: 0;
   width: 1px;
   height: 20px;
   background: var(--g-border-strong);
 }
 
-body[mobile] .session-name,
-body[mobile] .session-separator {
+/* the icon only shows when the text doesn't fit */
+.session-logout svg {
   display: none;
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 640px) {
+  .session-name,
+  .session-separator {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .g-btn.session-logout {
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    svg {
+      display: block;
+    }
+  }
+
+  /* still the accessible name of the link */
+  .session-logout-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) and (pointer: coarse) {
+  .g-btn.session-logout {
+    width: 44px;
+    height: 44px;
+  }
 }
 </style>

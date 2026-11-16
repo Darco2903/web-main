@@ -13,6 +13,7 @@ const themes: Theme[] = ["system", "light", "dark"];
     <button
       v-for="theme in themes"
       :key="theme"
+      type="button"
       :aria-pressed="themeStore.theme === theme"
       :aria-label="t(`common.theme.${theme}`)"
       :title="t(`common.theme.${theme}`)"
@@ -46,11 +47,21 @@ const themes: Theme[] = ["system", "light", "dark"];
 <style scoped>
 .theme-switcher > button {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   padding: 6px 10px;
 
   svg {
     width: 16px;
     height: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .theme-switcher > button {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 </style>

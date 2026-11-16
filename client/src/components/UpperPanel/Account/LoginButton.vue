@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { IS_MOBILE, wait } from "@darco2903/web-common";
 import { gradient } from "@utils/gradient";
 import { useI18n } from "vue-i18n";
@@ -11,6 +12,8 @@ const STEP_TIME = 10;
 // const HOVER_TIME = 0;
 
 const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
 const hovering = ref(false);
 const iter = ref(0);
 const loginHandlers = IS_MOBILE
@@ -22,9 +25,11 @@ const loginHandlers = IS_MOBILE
       mouseover: loginHover,
       mouseleave: loginUnhover,
     };
+// from the route, window.location is not reactive and would keep the first page loaded
 const loginURL = computed(() => {
   const url = new URL(AUTH_SERVER_ORIGIN + "/login");
-  url.searchParams.append("redirect", window.location.href);
+  const redirect = new URL(router.resolve(route.fullPath).href, window.location.origin);
+  url.searchParams.append("redirect", redirect.href);
   return url.href;
 });
 
@@ -63,6 +68,19 @@ async function loginUnhover(e: MouseEvent) {
 
 <style scoped>
 .user-account-login {
+  box-sizing: border-box;
   min-width: 50px;
+}
+
+@media (max-width: 480px) {
+  .g-btn.user-account-login {
+    --btn-px: 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .g-btn.user-account-login {
+    min-height: 44px;
+  }
 }
 </style>

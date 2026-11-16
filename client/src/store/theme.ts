@@ -1,16 +1,17 @@
 import { readonly, ref } from "vue";
 import { defineStore } from "pinia";
-import { getCookie, setCookie, DOMAIN } from "@darco2903/web-common";
+import { loadSetting, saveSetting } from "@mod/settings";
 
 export type Theme = "system" | "light" | "dark";
+
+const THEMES: readonly Theme[] = ["system", "light", "dark"];
 
 export const useThemeStore = defineStore("theme", () => {
     const theme = ref<Theme>("system");
 
     function setTheme(newTheme: Theme) {
         theme.value = newTheme;
-        localStorage.setItem("theme", newTheme);
-        setCookie("theme", newTheme, { domain: DOMAIN, path: "/" });
+        saveSetting("theme", newTheme);
 
         if (newTheme === "system") {
             const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -44,13 +45,9 @@ export const useThemeStore = defineStore("theme", () => {
         }
     }
 
+    /** The theme saved in the domain cookie, shared with the other apps */
     function getTheme(): Theme {
-        const storedTheme = localStorage.getItem("theme") || getCookie("theme");
-
-        if (storedTheme && (storedTheme === "system" || storedTheme === "light" || storedTheme === "dark")) {
-            return storedTheme;
-        }
-        return "system";
+        return loadSetting("theme", THEMES) ?? "system";
     }
 
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {

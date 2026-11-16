@@ -1,27 +1,39 @@
-import { watchEffect } from "vue";
 import { createI18n } from "vue-i18n";
-import type { Locale } from "./types";
+import { loadSetting, saveSetting } from "@mod/settings";
+import { Locale } from "./types";
 
 import en from "./en/index";
 import fr from "./fr/index";
 
-const savedLang = localStorage.getItem("lang");
-const defaultLang = savedLang || navigator.language.split("-")[0] || "en";
+const LOCALES = Object.values(Locale);
+
+function isLocale(lang: string | undefined): lang is Locale {
+    return LOCALES.includes(lang as Locale);
+}
+
+/** The language saved in the domain cookie, else the browser one when there are texts for it */
+function initialLocale(): Locale {
+    const saved = loadSetting("lang", LOCALES);
+    if (saved) return saved;
+    const browser = navigator.language.split("-")[0];
+    return isLocale(browser) ? browser : Locale.EN;
+}
 
 export const i18n = createI18n({
     legacy: false,
-    locale: defaultLang,
-    fallbackLocale: "en",
+    locale: initialLocale(),
+    fallbackLocale: Locale.EN,
     messages: {
         en,
         fr,
     },
 });
 
+/** Only an explicit choice is saved, so the browser language keeps applying until then */
 export async function loadLocale(lang: Locale) {
     i18n.global.locale.value = lang;
+    document.documentElement.lang = lang;
+    saveSetting("lang", lang);
 }
 
-watchEffect(() => {
-    localStorage.setItem("lang", i18n.global.locale.value);
-});
+document.documentElement.lang = i18n.global.locale.value;

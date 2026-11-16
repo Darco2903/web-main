@@ -7,6 +7,7 @@ import Home from "./Home";
 import LoginButton from "./LoginButton";
 import NotFound from "./NotFound";
 import ProfileHome from "./ProfileHome";
+import UpperPanel from "./UpperPanel";
 
 export default {
     common: {
@@ -20,4 +21,5 @@ export default {
     notFound: NotFound,
     loginButton: LoginButton,
     profileHome: ProfileHome,
+    upperPanel: UpperPanel,
 } satisfies LocalesSchema;
