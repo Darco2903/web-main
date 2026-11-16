@@ -87,10 +87,11 @@ router.beforeEach(async (to) => {
     } else {
         await userStore.init();
 
-        // a newer navigation started while the session was loading: the router drops this one anyway,
-        // it must not alert or leave for the login page on behalf of a page the user moved away from
+        // a newer navigation started while the session was loading: it must not alert or leave for the
+        // login page on behalf of a page the user moved away from. Return nothing rather than false, the
+        // router cancels a superseded navigation itself, while an abort would undo a back/forward in history
         if (navigationId !== navigationCount) {
-            return false;
+            return;
         }
 
         const user = userStore.info;
@@ -98,6 +99,10 @@ router.beforeEach(async (to) => {
         if (!user) {
             console.log("User not logged in");
             await confirmStore.alert("You need to be logged in to access this page");
+            // the user may have navigated elsewhere while reading the alert
+            if (navigationId !== navigationCount) {
+                return;
+            }
 
             const url = new URL("/login", AUTH_SERVER_ORIGIN);
             url.searchParams.append("redirect", window.location.origin + to.fullPath);
@@ -107,6 +112,9 @@ router.beforeEach(async (to) => {
         } else if (user.role < perm) {
             console.log("Permission denied");
             await confirmStore.alert("You do not have permission to access this page");
+            if (navigationId !== navigationCount) {
+                return;
+            }
             return { name: "home" };
         }
     }
