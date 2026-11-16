@@ -30,6 +30,7 @@ function goBack() {
   align-items: center;
   justify-content: center;
   min-height: 80vh;
+  min-height: 80dvh;
   padding: 16px;
 }
 
@@ -51,5 +52,11 @@ function goBack() {
 
 .message {
   font-size: 1.2em;
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 32px 24px;
+  }
 }
 </style>
