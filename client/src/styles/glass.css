@@ -179,11 +179,23 @@
         transform var(--g-duration),
         background-color var(--g-duration),
         box-shadow var(--g-duration);
+    -webkit-tap-highlight-color: transparent;
 
-    &:hover {
-        transform: translateY(-3px);
-        background: var(--g-surface-hover);
-        box-shadow: var(--g-highlight), var(--g-shadow-lg);
+    /* gated so the lift does not stay stuck after a tap on touch screens */
+    @media (hover: hover) {
+        &:hover {
+            transform: translateY(-3px);
+            background: var(--g-surface-hover);
+            box-shadow: var(--g-highlight), var(--g-shadow-lg);
+        }
+    }
+
+    /* touch feedback instead of the hover lift */
+    @media (hover: none) {
+        &:active {
+            transform: scale(0.98);
+            background: var(--g-surface-hover);
+        }
     }
 
     /* keeps the hover area under the cursor once the card is lifted, otherwise hovering
@@ -242,8 +254,10 @@
     border-radius: 4px;
     outline: none;
 
-    &:hover {
-        text-decoration: underline;
+    @media (hover: hover) {
+        &:hover {
+            text-decoration: underline;
+        }
     }
 
     &:focus-visible {
@@ -290,9 +304,12 @@
         box-shadow var(--g-duration),
         opacity var(--g-duration),
         transform 100ms;
+    -webkit-tap-highlight-color: transparent;
 
-    &:hover {
-        background: var(--g-surface-hover);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--g-surface-hover);
+        }
     }
 
     &:active {
@@ -343,8 +360,10 @@
         opacity var(--g-duration),
         transform 100ms;
 
-    &:hover {
-        --btn-tint: rgba(255, 255, 255, 0.12);
+    @media (hover: hover) {
+        &:hover {
+            --btn-tint: rgba(255, 255, 255, 0.12);
+        }
     }
 
     &:focus-visible {
@@ -379,8 +398,10 @@
     border-color: transparent;
     box-shadow: none;
 
-    &:hover {
-        background: var(--g-hover);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--g-hover);
+        }
     }
 }
 
@@ -439,9 +460,18 @@
             background-color var(--g-duration),
             color var(--g-duration),
             box-shadow var(--g-duration);
+        -webkit-tap-highlight-color: transparent;
 
-        &:hover {
-            color: var(--g-text);
+        @media (hover: hover) {
+            &:hover {
+                color: var(--g-text);
+            }
+        }
+
+        @media (hover: none) {
+            &:active {
+                color: var(--g-text);
+            }
         }
 
         &:focus-visible {
@@ -482,8 +512,10 @@
         user-select: none;
     }
 
-    &:hover {
-        border-color: var(--g-border-strong);
+    @media (hover: hover) {
+        &:hover {
+            border-color: var(--g-border-strong);
+        }
     }
 
     &:focus {
@@ -579,6 +611,7 @@
     place-content: center;
     cursor: pointer;
     outline: none;
+    -webkit-tap-highlight-color: transparent;
     border: 1px solid var(--g-border-strong);
     background: var(--g-field);
     transition:
@@ -680,9 +713,12 @@
         background-color var(--g-duration),
         border-color var(--g-duration),
         box-shadow var(--g-duration);
+    -webkit-tap-highlight-color: transparent;
 
-    &:hover {
-        border-radius: 30%;
+    @media (hover: hover) {
+        &:hover {
+            border-radius: 30%;
+        }
     }
 
     &:checked {
@@ -704,6 +740,7 @@
     color: var(--g-text);
     cursor: pointer;
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .g-badge {
@@ -791,10 +828,17 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
-    width: 340px;
-    max-width: calc(100vw - 32px);
+    /* border-box: 390px = the former 340px content + padding + border. 100% instead of 100vw
+       (vw includes the scrollbar): for the fixed dialog 100% is the viewport, for an in-flow
+       dialog it is the parent's width */
+    box-sizing: border-box;
+    width: min(390px, calc(100% - 32px));
     padding: 24px;
     border-radius: var(--g-radius-xl);
+
+    @media (max-width: 399px) {
+        padding: 20px;
+    }
 }
 
 .g-dialog-actions {
@@ -835,8 +879,10 @@
     tbody tr {
         transition: background-color var(--g-duration);
 
-        &:hover {
-            background: var(--g-hover);
+        @media (hover: hover) {
+            &:hover {
+                background: var(--g-hover);
+            }
         }
 
         &:last-child td {
@@ -907,5 +953,72 @@
 @keyframes g-spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+/* Touch: coarse pointers get 44px targets and 16px fields (iOS zooms on focus below 16px) */
+
+@media (pointer: coarse) {
+    .g-btn,
+    .g-btn-sm,
+    .g-segmented > button {
+        /* <a> and <label> buttons are content-box by default, the 44px must include padding */
+        box-sizing: border-box;
+        min-height: 44px;
+    }
+
+    .g-btn-icon,
+    .g-btn-icon.g-btn-sm {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .g-input,
+    .g-select,
+    .g-textarea {
+        font-size: 16px;
+    }
+
+    .g-input,
+    .g-select {
+        min-height: 44px;
+    }
+
+    /* invisible hit area grown to 44px around the control, its visual size stays the same */
+    .g-check,
+    .g-radio,
+    .g-switch,
+    .g-shape-toggle {
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: min(0px, calc(50% - 22px));
+        }
+
+        /* a disabled control must not take taps from the neighbours its hit area overlaps */
+        &:disabled::after {
+            content: none;
+        }
+    }
+}
+
+/* touch feedback replacing the hover states gated by (hover: hover); keyed on hover capability,
+   not pointer precision, so every device gets exactly one of the two tints */
+@media (hover: none) {
+    .g-btn:active {
+        background: var(--g-surface-hover);
+    }
+
+    .g-btn-ghost:active {
+        background: var(--g-hover);
+    }
+
+    .g-btn-primary:active,
+    .g-btn-brand:active,
+    .g-btn-danger:active {
+        --btn-tint: rgba(255, 255, 255, 0.12);
+        background: linear-gradient(var(--btn-tint), var(--btn-tint)), var(--btn-bg);
     }
 }
