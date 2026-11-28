@@ -46,6 +46,9 @@ const sites = [
 <style scoped>
 /* 2 tiles per row on small screens, up to 4 on wide screens, an incomplete last row is centered */
 .sites {
+  /* resting tile shadow stays inside the gap: Opera mis-draws a glass tile's blur where the
+     shadow of the tile above overlaps it (light strip at its top while the navbar repaints) */
+  --g-shadow: var(--g-shadow-sm);
   --sites-gap: 32px;
   display: flex;
   flex-wrap: wrap;
