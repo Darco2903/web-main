@@ -24,8 +24,6 @@ const userStore = useUserStore();
           :href="STATUS_SERVER_ORIGIN"
           class="g-btn g-btn-ghost g-btn-sm"
           v-show="userStore.isAdmin()"
-          target="_blank"
-          rel="noopener noreferrer"
           >Status</a
         >
       </nav>

@@ -35,7 +35,6 @@ const sites = [
         :key="site.label"
         class="site g-glass g-card g-card-hover"
         :href="site.url"
-        target="_blank"
       >
         <component :is="site.icon" class="site-icon" />
         <span class="site-label">{{ site.label }}</span>

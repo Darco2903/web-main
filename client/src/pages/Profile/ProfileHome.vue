@@ -169,7 +169,7 @@ onMounted(async () => {
 
         <div class="user-profile-verified g-alert g-warning" v-if="ownProfile && !(user as User).verified">
           <span class="user-profile-verified-text">{{ t("profileHome.emailUnverified") }}</span>
-          <a class="g-btn g-btn-sm" :href="verifyUrl" target="_blank">
+          <a class="g-btn g-btn-sm" :href="verifyUrl">
             {{ t("profileHome.verifyNow") }}
           </a>
         </div>
