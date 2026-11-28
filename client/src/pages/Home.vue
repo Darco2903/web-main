@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { CDN_SERVER_ORIGIN, MANAGER_SERVER_ORIGIN, ALTV_SERVER_ORIGIN, SHARE_SERVER_ORIGIN } from "@mod/config";
+import {
+  CDN_SERVER_ORIGIN,
+  MANAGER_SERVER_ORIGIN,
+  ALTV_SERVER_ORIGIN,
+  SHARE_SERVER_ORIGIN,
+  MIXMATCH_SERVER_ORIGIN,
+} from "@mod/config";
 
 import AltvIcon from "@assets/icon-altv.svg";
 import CdnIcon from "@assets/icon-cdn.svg";
 import ManagerIcon from "@assets/icon-manager.svg";
+import MixmatchIcon from "@assets/icon-mixmatch.svg";
 import ShareIcon from "@assets/icon-share.svg";
 
 const { t } = useI18n();
@@ -14,6 +21,7 @@ const sites = [
   { label: "Server Manager", url: MANAGER_SERVER_ORIGIN, icon: ManagerIcon },
   { label: "Music Player", url: ALTV_SERVER_ORIGIN, icon: AltvIcon },
   { label: "Share", url: SHARE_SERVER_ORIGIN, icon: ShareIcon },
+  { label: "Mixmatch", url: MIXMATCH_SERVER_ORIGIN, icon: MixmatchIcon },
 ];
 </script>
 
@@ -37,18 +45,25 @@ const sites = [
 </template>
 
 <style scoped>
-/* 2 tiles per row on small screens, a single row of 4 on wide screens */
+/* 2 tiles per row on small screens, up to 4 on wide screens, an incomplete last row is centered */
 .sites {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 250px));
+  --sites-gap: 32px;
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 32px;
-  margin-top: 40px;
+  gap: var(--sites-gap);
+  max-width: calc(4 * 250px + 3 * var(--sites-gap));
+  margin: 40px auto 0;
+}
+
+.site {
+  flex: 0 1 calc((100% - var(--sites-gap)) / 2);
+  max-width: 250px;
 }
 
 @media (min-width: 900px) {
-  .sites {
-    grid-template-columns: repeat(4, minmax(0, 250px));
+  .site {
+    flex-basis: calc((100% - 3 * var(--sites-gap)) / 4);
   }
 }
 
@@ -86,7 +101,7 @@ const sites = [
 
 @media (max-width: 480px) {
   .sites {
-    gap: 16px;
+    --sites-gap: 16px;
     margin-top: 16px;
   }
 

@@ -12,6 +12,7 @@ const configSchema = z.object({
     altvServerOrigin: z.string().url(),
     shareServerOrigin: z.string().url(),
     statusServerOrigin: z.string().url(),
+    mixmatchServerOrigin: z.string().url(),
 });
 
 function readConfig() {
@@ -35,3 +36,4 @@ export const MANAGER_SERVER_ORIGIN = config.managerServerOrigin;
 export const ALTV_SERVER_ORIGIN = config.altvServerOrigin;
 export const SHARE_SERVER_ORIGIN = config.shareServerOrigin;
 export const STATUS_SERVER_ORIGIN = config.statusServerOrigin;
+export const MIXMATCH_SERVER_ORIGIN = config.mixmatchServerOrigin;
