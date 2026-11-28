@@ -91,6 +91,11 @@ const sites = [
   aspect-ratio: 1 / 1;
 }
 
+/* Mixmatch logo uses its dark variant on the dark theme */
+:root[data-theme="dark"] .sites {
+  --mixmatch-logo-bg: #5b2482;
+}
+
 .site-label {
   font-size: 1.1em;
   font-weight: 700;
