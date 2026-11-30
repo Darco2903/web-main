@@ -6,10 +6,12 @@ import {
   ALTV_SERVER_ORIGIN,
   SHARE_SERVER_ORIGIN,
   MIXMATCH_SERVER_ORIGIN,
+  FINANCE_SERVER_ORIGIN,
 } from "@mod/config";
 
 import AltvIcon from "@assets/icon-altv.svg";
 import CdnIcon from "@assets/icon-cdn.svg";
+import FinanceIcon from "@assets/icon-finance.svg";
 import ManagerIcon from "@assets/icon-manager.svg";
 import MixmatchIcon from "@assets/icon-mixmatch.svg";
 import ShareIcon from "@assets/icon-share.svg";
@@ -22,6 +24,7 @@ const sites = [
   { label: "Music Player", url: ALTV_SERVER_ORIGIN, icon: AltvIcon },
   { label: "Share", url: SHARE_SERVER_ORIGIN, icon: ShareIcon },
   { label: "Mixmatch", url: MIXMATCH_SERVER_ORIGIN, icon: MixmatchIcon },
+  { label: "Finance", url: FINANCE_SERVER_ORIGIN, icon: FinanceIcon },
 ];
 </script>
 

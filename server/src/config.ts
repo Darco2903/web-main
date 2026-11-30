@@ -76,6 +76,7 @@ const altvServerOrigin = requireOrigin("ALTV_SERVER_ORIGIN");
 const shareServerOrigin = requireOrigin("SHARE_SERVER_ORIGIN");
 const statusServerOrigin = requireOrigin("STATUS_SERVER_ORIGIN");
 const mixmatchServerOrigin = requireOrigin("MIXMATCH_SERVER_ORIGIN");
+const financeServerOrigin = requireOrigin("FINANCE_SERVER_ORIGIN");
 
 logger.info("Config OK");
 
@@ -92,3 +93,4 @@ export const ALTV_SERVER_ORIGIN = altvServerOrigin;
 export const SHARE_SERVER_ORIGIN = shareServerOrigin;
 export const STATUS_SERVER_ORIGIN = statusServerOrigin;
 export const MIXMATCH_SERVER_ORIGIN = mixmatchServerOrigin;
+export const FINANCE_SERVER_ORIGIN = financeServerOrigin;
